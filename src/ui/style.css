@@ -1,0 +1,544 @@
+:root {
+  --ink: #f6efe3;
+  --ink-muted: rgba(246, 239, 227, 0.62);
+  --panel: rgba(32, 24, 18, 0.72);
+  --panel-border: rgba(246, 239, 227, 0.14);
+  --accent: #c8423a;
+  --touch: 48px;
+  font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  color: var(--ink);
+}
+
+html,
+body {
+  margin: 0;
+  height: 100%;
+  overflow: hidden;
+  background: #2b2118;
+  overscroll-behavior: none;
+  -webkit-tap-highlight-color: transparent;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+#scene {
+  position: fixed;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  /* Gestures are handled by the recogniser; stop the browser from scrolling or zooming. */
+  touch-action: none;
+}
+
+/* The UI layer covers the screen but lets touches through to the canvas, except on its controls. */
+#ui {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+}
+
+.screen {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: max(16px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right))
+    max(16px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left));
+  box-sizing: border-box;
+}
+
+.inicio-title {
+  text-align: center;
+  margin-top: 4vh;
+  text-shadow: 0 1px 8px rgba(0, 0, 0, 0.45);
+}
+
+.inicio-title h1 {
+  margin: 0;
+  font-size: clamp(2.4rem, 9vw, 3.6rem);
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+
+.inicio-title p {
+  margin: 0.2rem 0 0;
+  color: var(--ink-muted);
+  font-size: 1rem;
+}
+
+.inicio-menu {
+  pointer-events: auto;
+  display: grid;
+  gap: 8px;
+  width: min(100%, 420px);
+  margin: 0 auto;
+}
+
+.menu-entry {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: var(--touch);
+  padding: 0 18px;
+  border: 1px solid var(--panel-border);
+  border-radius: 14px;
+  background: var(--panel);
+  color: var(--ink);
+  font: inherit;
+  font-size: 1.05rem;
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+}
+
+.menu-entry small {
+  color: var(--ink-muted);
+  font-size: 0.8rem;
+}
+
+.menu-entry:disabled {
+  opacity: 0.7;
+  cursor: default;
+}
+
+/* Landscape phones and PC: menu to the side, so the paper keeps the centre. */
+@media (orientation: landscape) and (min-width: 640px) {
+  .inicio {
+    flex-direction: row;
+    align-items: flex-end;
+  }
+  .inicio-title {
+    text-align: left;
+    align-self: flex-start;
+    margin: 2vh 0 0 2vw;
+  }
+  .inicio-menu {
+    width: 300px;
+    margin: 0;
+  }
+}
+
+.fatal {
+  position: fixed;
+  inset: 0;
+  margin: 0;
+  padding: 16px;
+  color: #ff9a8a;
+  background: #2b2118;
+  font: 14px monospace;
+  white-space: pre-wrap;
+}
+
+/* Developer panel (dev builds only). */
+.dev-toggle,
+.dev-panel {
+  position: absolute;
+  top: max(12px, env(safe-area-inset-top));
+  right: max(12px, env(safe-area-inset-right));
+  pointer-events: auto;
+  background: var(--panel);
+  border: 1px solid var(--panel-border);
+  border-radius: 12px;
+  color: var(--ink);
+  font: inherit;
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+}
+
+.dev-toggle {
+  width: var(--touch);
+  height: var(--touch);
+  font-size: 1.3rem;
+}
+
+.dev-panel {
+  width: 220px;
+  padding: 10px 12px 12px;
+  box-sizing: border-box;
+  font-size: 0.9rem;
+}
+
+.dev-panel header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 6px;
+}
+
+.dev-panel button,
+.dev-panel select {
+  min-height: 40px;
+  border-radius: 8px;
+  border: 1px solid var(--panel-border);
+  background: rgba(255, 255, 255, 0.08);
+  color: var(--ink);
+  font: inherit;
+}
+
+.dev-close {
+  min-width: 40px;
+}
+
+.dev-panel label {
+  display: grid;
+  gap: 4px;
+}
+
+.dev-panel select option {
+  color: #000;
+}
+
+.dev-step {
+  margin: 8px 0;
+  color: var(--ink-muted);
+}
+
+.dev-buttons {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 6px;
+}
+
+.dev-buttons button:disabled {
+  opacity: 0.35;
+}
+
+/* Papel libre: slim top bar, controls in the bottom third. */
+.topbar {
+  pointer-events: auto;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px;
+  border-radius: 14px;
+  background: var(--panel);
+  border: 1px solid var(--panel-border);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+}
+
+.topbar-title {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 0.95rem;
+}
+
+.icon-button,
+.text-button,
+.tool-button {
+  min-width: var(--touch);
+  min-height: var(--touch);
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--ink);
+  font: inherit;
+}
+
+.icon-button {
+  font-size: 1.3rem;
+}
+
+.text-button {
+  padding: 0 12px;
+  background: rgba(255, 255, 255, 0.1);
+}
+
+.bottom {
+  display: grid;
+  gap: 8px;
+  justify-items: center;
+}
+
+.toolbar {
+  pointer-events: auto;
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 4px;
+  width: min(100%, 460px);
+  padding: 4px;
+  box-sizing: border-box;
+  border-radius: 16px;
+  background: var(--panel);
+  border: 1px solid var(--panel-border);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+}
+
+.tool-button {
+  display: grid;
+  justify-items: center;
+  gap: 2px;
+  padding: 6px 2px;
+}
+
+.tool-button[aria-pressed='true'] {
+  background: rgba(255, 255, 255, 0.18);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.35);
+}
+
+.tool-button:disabled {
+  opacity: 0.35;
+}
+
+.tool-icon {
+  font-size: 1.25rem;
+  line-height: 1.2;
+}
+
+.tool-label {
+  font-size: 0.72rem;
+  color: var(--ink-muted);
+}
+
+.toast {
+  min-height: 2.2em;
+  display: flex;
+  align-items: end;
+}
+
+.toast span {
+  padding: 6px 14px;
+  border-radius: 999px;
+  background: rgba(20, 14, 10, 0.85);
+  color: var(--ink);
+  font-size: 0.9rem;
+  animation: toast-in 0.18s ease-out;
+}
+
+@keyframes toast-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .toast span {
+    animation: none;
+  }
+}
+
+/* Loupe: round magnifier floating above the finger, with a crosshair. */
+.loupe {
+  position: fixed;
+  left: 0;
+  top: 0;
+  border-radius: 50%;
+  overflow: hidden;
+  pointer-events: none;
+  box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.85), 0 4px 18px rgba(0, 0, 0, 0.45);
+  z-index: 5;
+}
+
+.loupe canvas {
+  display: block;
+}
+
+.loupe::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 14px;
+  height: 14px;
+  margin: -7px 0 0 -7px;
+  border: 1.5px solid rgba(255, 255, 255, 0.9);
+  border-radius: 50%;
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.35);
+}
+
+/* Capas stepper. */
+.layers {
+  pointer-events: auto;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 6px 4px 12px;
+  border-radius: 999px;
+  background: var(--panel);
+  border: 1px solid var(--panel-border);
+  font-size: 0.9rem;
+}
+
+.layers button {
+  min-width: 44px;
+  min-height: 40px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--ink);
+  font: inherit;
+}
+
+.layers button[aria-pressed='true'] {
+  background: rgba(255, 255, 255, 0.2);
+}
+
+/* Play screen: the step card sits under the top bar. */
+.juego {
+  justify-content: flex-start;
+  gap: 8px;
+}
+
+.juego .bottom {
+  margin-top: auto;
+}
+
+.step-card {
+  pointer-events: auto;
+  align-self: center;
+  width: min(100%, 460px);
+  box-sizing: border-box;
+  padding: 10px 14px;
+  border-radius: 14px;
+  background: var(--panel);
+  border: 1px solid var(--panel-border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.step-card:empty {
+  display: none;
+}
+
+.step-card p {
+  margin: 0;
+}
+
+.step-card .step-hint {
+  margin-top: 4px;
+  color: var(--ink-muted);
+  font-size: 0.85rem;
+}
+
+.diagram {
+  flex: none;
+  width: 76px;
+  height: 76px;
+}
+
+.diagram line {
+  stroke: rgba(40, 20, 10, 0.75);
+  stroke-width: 1.2px;
+  stroke-linecap: round;
+  vector-effect: non-scaling-stroke;
+}
+
+.diagram .diagram-mark {
+  stroke: rgba(40, 20, 10, 0.28);
+  stroke-width: 1px;
+}
+
+/* Landscape phones and PC: the card goes to the side, clear of the paper, and never pushes the bar off a short screen. */
+@media (orientation: landscape) and (min-width: 640px) {
+  .juego .bottom {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: max(16px, env(safe-area-inset-bottom));
+  }
+  .step-card {
+    align-self: flex-start;
+    width: min(30%, 300px);
+    flex-direction: column;
+    align-items: flex-start;
+  }
+  .diagram {
+    width: 110px;
+    height: 110px;
+  }
+}
+
+@media (orientation: landscape) and (max-height: 480px) {
+  .juego .bottom {
+    left: calc(30% + 24px);
+    right: 16px;
+  }
+  .diagram {
+    width: 60px;
+    height: 60px;
+  }
+}
+
+/* The next step, over the paper: grab points, arrows and the crease. */
+.guide {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.guide-crease-edge {
+  stroke: rgba(255, 255, 255, 0.6);
+  stroke-width: 6px;
+}
+
+.guide-crease {
+  stroke-width: 3px;
+}
+
+.guide-arrow-edge {
+  stroke: rgba(30, 18, 10, 0.55);
+  stroke-width: 7px;
+}
+
+.guide-arrow {
+  stroke: #fff;
+  stroke-width: 3.5px;
+}
+
+.guide-grab {
+  fill: rgba(255, 210, 63, 0.18);
+  stroke: #ffd23f;
+  stroke-width: 2px;
+  opacity: 0.6;
+}
+
+.guide-grab.first {
+  fill: rgba(255, 210, 63, 0.35);
+  stroke-width: 3px;
+  opacity: 1;
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: guide-pulse 1.3s ease-in-out infinite;
+}
+
+@keyframes guide-pulse {
+  50% {
+    transform: scale(1.35);
+  }
+}
+
+.tool-button.suggested {
+  box-shadow: inset 0 0 0 2px #ffd23f;
+  animation: suggested 1.3s ease-in-out infinite;
+}
+
+@keyframes suggested {
+  50% {
+    background: rgba(255, 210, 63, 0.28);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .guide-grab.first,
+  .tool-button.suggested {
+    animation: none;
+  }
+}
+
+.empty {
+  color: var(--ink-muted);
+  text-align: center;
+}

@@ -1,0 +1,32 @@
+{
+  "name": "origami-game",
+  "version": "0.0.1",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite --host",
+    "build": "tsc --noEmit && npm run check:strings && npm run check:figures && vite build",
+    "preview": "npm run build && wrangler dev",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "check:strings": "rolldown scripts/check-strings.ts -p node -o node_modules/.cache/check-strings.mjs --logLevel silent > /dev/null && node node_modules/.cache/check-strings.mjs",
+    "check:figures": "rolldown scripts/check-figures.ts -p node -o node_modules/.cache/check-figures.mjs --logLevel silent > /dev/null && node node_modules/.cache/check-figures.mjs",
+    "fold": "rolldown scripts/fold-sequence.ts -p node -o node_modules/.cache/fold-sequence.mjs --logLevel silent > /dev/null && node node_modules/.cache/fold-sequence.mjs",
+    "deploy": "npm run build && npx -y wrangler@4 deploy"
+  },
+  "dependencies": {
+    "@preact/signals": "^2.11.4",
+    "preact": "^11.2.0",
+    "three": "^0.187.0"
+  },
+  "devDependencies": {
+    "@cloudflare/vite-plugin": "^1.69.0",
+    "@types/node": "^24.19.2",
+    "@types/three": "^0.187.0",
+    "typescript": "^7.0.2",
+    "vite": "^8.3.8",
+    "vitest": "^5.1.0",
+    "wrangler": "^4.160.1"
+  }
+}

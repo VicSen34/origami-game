@@ -1,0 +1,46 @@
+{
+  "file_spec": 1.2,
+  "file_creator": "papiro",
+  "file_classes": ["singleModel"],
+  "frame_classes": ["creasePattern"],
+  "vertices_coords": [
+    [0, 0],
+    [1, 0],
+    [1, 1],
+    [0, 1]
+  ],
+  "edges_vertices": [
+    [0, 2],
+    [2, 3],
+    [0, 3],
+    [0, 1],
+    [1, 2]
+  ],
+  "edges_assignment": ["V", "B", "B", "B", "B"],
+  "faces_vertices": [
+    [0, 2, 3],
+    [0, 1, 2]
+  ],
+  "file_frames": [
+    {
+      "frame_classes": ["foldedForm"],
+      "frame_parent": 0,
+      "frame_inherit": true,
+      "vertices_coords": [
+        [0, 0],
+        [1, 0],
+        [1, 1],
+        [1, 0]
+      ],
+      "faceOrders": [
+        [0, 1, 1]
+      ]
+    }
+  ],
+  "papiro:faces_transform": [
+    [0, 1, 1, 0, 0, 0],
+    [1, 0, 0, 1, 0, 0]
+  ],
+  "papiro:faces_order": [1, 0],
+  "papiro:flipped": false
+}
