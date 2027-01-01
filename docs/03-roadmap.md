@@ -19,7 +19,7 @@ documents in `docs/` as context.
   only in desktop device emulation.
 - Reuse from `/home/vicse/dev/physics-game` by copying and adapting files;
   do not link the two projects.
-- No git repository exists yet. Do not create one or commit unless asked.
+- Commit and push only when asked.
 
 ## Overview
 
